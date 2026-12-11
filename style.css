@@ -1,0 +1,101 @@
+body {
+  font-family: 'Inter', 'Calibri', 'Arial', sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Libre Baskerville', 'Palatino Linotype', 'Times New Roman', serif;
+  letter-spacing: -0.01em;
+}
+
+.text-\[9px\] {
+  font-size: 11px !important;
+  letter-spacing: 0.2em !important;
+}
+
+.text-\[10px\] {
+  font-size: 12px !important;
+  letter-spacing: 0.18em !important;
+}
+
+.text-\[11px\] {
+  font-size: 13px !important;
+  letter-spacing: 0.15em !important;
+}
+
+.text-\[12px\] {
+  font-size: 13px !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.7 !important;
+}
+
+.tracking-\[0\.4em\] {
+  letter-spacing: 0.25em !important;
+}
+
+.tracking-\[0\.3em\] {
+  letter-spacing: 0.2em !important;
+}
+
+.text-gray-500 {
+  color: #a8a8a8 !important;
+}
+
+.text-gray-400 {
+  color: #c4c4c4 !important;
+}
+
+/* Адаптив для мобильних  */
+@media (max-width: 768px) {
+  body {
+    font-size: 15px;
+  }
+  
+  .text-\[9px\] {
+    font-size: 11px !important;
+  }
+  
+  .text-\[10px\] {
+    font-size: 12px !important;
+  }
+}
+
+
+.animate-on-scroll {
+  opacity: 0;
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.fade-up {
+  transform: translateY(20px);
+}
+
+.scale-in {
+  transform: scale(0.95);
+}
+
+.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111111;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5a065;
+  border-radius: 4px;
+}
+
+.nav-link {
+  transition: color 0.3s ease;
+}

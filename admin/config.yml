@@ -1,0 +1,142 @@
+backend:
+  name: github
+  repo: ваш-логин/ваш-репозиторий
+  branch: main
+
+media_folder: "image"
+public_folder: "image"
+
+collections:
+  - name: "site"
+    label: "Керування сайтом"
+    files:
+      - name: "main"
+        label: "Контент головної сторінки"
+        file: "data/content.json"
+        fields:
+          - label: "Логотип"
+            name: "header"
+            widget: "object"
+            fields:
+              - { label: "Зображення логотипу", name: "logo", widget: "image" }
+
+          - label: "1. Головний екран"
+            name: "hero"
+            widget: "object"
+            fields:
+              - { label: "Надзаголовок", name: "badge", widget: "string" }
+              - { label: "Заголовок (рядок 1, білий)", name: "title1", widget: "string" }
+              - { label: "Заголовок (рядок 2, золотий)", name: "title2", widget: "string" }
+              - { label: "Підзаголовок", name: "subtitle", widget: "text" }
+              - { label: "Текст кнопки", name: "buttonText", widget: "string" }
+              - { label: "Головне фото (Феміда)", name: "image", widget: "image" }
+
+          - label: "2. Переваги (3 блоки)"
+            name: "advantages"
+            widget: "object"
+            fields:
+              - label: "Перевага 01"
+                name: "adv1"
+                widget: "object"
+                fields:
+                  - { label: "Заголовок", name: "title", widget: "string" }
+                  - { label: "Опис", name: "text", widget: "text" }
+              - label: "Перевага 02"
+                name: "adv2"
+                widget: "object"
+                fields:
+                  - { label: "Заголовок", name: "title", widget: "string" }
+                  - { label: "Опис", name: "text", widget: "text" }
+              - label: "Перевага 03"
+                name: "adv3"
+                widget: "object"
+                fields:
+                  - { label: "Заголовок", name: "title", widget: "string" }
+                  - { label: "Опис", name: "text", widget: "text" }
+
+          - label: "3. Юридичні послуги"
+            name: "services"
+            widget: "object"
+            fields:
+              - label: "Послуга 1 (Аліменти)"
+                name: "s1"
+                widget: "object"
+                fields:
+                  - { label: "Назва", name: "title", widget: "string" }
+                  - { label: "Опис", name: "desc", widget: "text" }
+                  - { label: "Пункт 1", name: "item1", widget: "string" }
+                  - { label: "Пункт 2", name: "item2", widget: "string" }
+                  - { label: "Пункт 3", name: "item3", widget: "string" }
+              - label: "Послуга 2 (Розірвання шлюбу)"
+                name: "s2"
+                widget: "object"
+                fields:
+                  - { label: "Назва", name: "title", widget: "string" }
+                  - { label: "Опис", name: "desc", widget: "text" }
+                  - { label: "Пункт 1", name: "item1", widget: "string" }
+                  - { label: "Пункт 2", name: "item2", widget: "string" }
+                  - { label: "Пункт 3", name: "item3", widget: "string" }
+              - label: "Послуга 3 (ДТП та адмін. справи)"
+                name: "s3"
+                widget: "object"
+                fields:
+                  - { label: "Назва", name: "title", widget: "string" }
+                  - { label: "Опис", name: "desc", widget: "text" }
+                  - { label: "Пункт 1", name: "item1", widget: "string" }
+                  - { label: "Пункт 2", name: "item2", widget: "string" }
+                  - { label: "Пункт 3", name: "item3", widget: "string" }
+              - label: "Послуга 4 (Кримінальний захист)"
+                name: "s4"
+                widget: "object"
+                fields:
+                  - { label: "Назва", name: "title", widget: "string" }
+                  - { label: "Опис", name: "desc", widget: "text" }
+                  - { label: "Пункт 1", name: "item1", widget: "string" }
+                  - { label: "Пункт 2", name: "item2", widget: "string" }
+                  - { label: "Пункт 3", name: "item3", widget: "string" }
+
+          - label: "4. Про адвоката та фотографії"
+            name: "about"
+            widget: "object"
+            fields:
+              - { label: "Надзаголовок", name: "badge", widget: "string" }
+              - { label: "ПІБ адвоката", name: "name", widget: "string" }
+              - { label: "Спеціалізація", name: "role", widget: "string" }
+              - { label: "Абзац 1", name: "p1", widget: "text" }
+              - { label: "Абзац 2", name: "p2", widget: "text" }
+              - { label: "Текст кнопки ЄРАУ", name: "erauText", widget: "string" }
+              - { label: "Посилання на профіль ЄРАУ", name: "erauUrl", widget: "string" }
+              - { label: "Фото адвоката", name: "photo", widget: "image" }
+              - { label: "Сертифікат 1", name: "cert1", widget: "image" }
+              - { label: "Сертифікат 2", name: "cert2", widget: "image" }
+
+          - label: "5. Часті питання (FAQ)"
+            name: "faq"
+            widget: "list"
+            fields:
+              - { label: "Питання", name: "question", widget: "string" }
+              - { label: "Відповідь", name: "answer", widget: "text" }
+
+          - label: "6. Блок запису на консультацію"
+            name: "cta"
+            widget: "object"
+            fields:
+              - { label: "Надзаголовок", name: "badge", widget: "string" }
+              - { label: "Заголовок", name: "title", widget: "string" }
+              - { label: "Текст опису", name: "subtitle", widget: "text" }
+              - { label: "Текст кнопки Facebook", name: "fbButtonText", widget: "string" }
+              - { label: "Текст кнопки дзвінка", name: "callButtonText", widget: "string" }
+
+          - label: "7. Контакти, посилання та адреса"
+            name: "contacts"
+            widget: "object"
+            fields:
+              - { label: "Телефон (як відображається на сайті)", name: "phoneDisplay", widget: "string" }
+              - { label: "Телефон для дзвінка (формат +380977409510)", name: "phoneRaw", widget: "string" }
+              - { label: "Графік роботи", name: "schedule", widget: "string" }
+              - { label: "Email", name: "email", widget: "string" }
+              - { label: "Посилання на Facebook", name: "facebookUrl", widget: "string" }
+              - { label: "Адреса (рядок 1)", name: "addressLine1", widget: "string" }
+              - { label: "Адреса (рядок 2)", name: "addressLine2", widget: "string" }
+              - { label: "Посилання на Google Карти", name: "mapUrl", widget: "string" }
+              - { label: "Місто у підвалі", name: "footerCity", widget: "string" }
