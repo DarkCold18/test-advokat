@@ -107,8 +107,12 @@ collections:
               - { label: "Текст кнопки ЄРАУ", name: "erauText", widget: "string" }
               - { label: "Посилання на профіль ЄРАУ", name: "erauUrl", widget: "string" }
               - { label: "Фото адвоката", name: "photo", widget: "image" }
-              - { label: "Сертифікат 1", name: "cert1", widget: "image" }
-              - { label: "Сертифікат 2", name: "cert2", widget: "image" }
+              - label: "Сертифікати (можна додавати нові)"
+                name: "certificates"
+                widget: "list"
+                fields:
+                  - { label: "Фото сертифіката", name: "image", widget: "image" }
+                  - { label: "Опис (для пошуку)", name: "alt", widget: "string", default: "Сертифікат адвоката" }
 
           - label: "5. Часті питання (FAQ)"
             name: "faq"

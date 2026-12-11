@@ -87,10 +87,9 @@ function initFaqAccordion() {
 
 initFaqAccordion();
 
-// Lightbox для сертифікатів (збільшення по кліку)
+// Lightbox для сертифікатів (збільшення по кліку, працює і для нових фото з CMS)
 const modal = document.getElementById('image-modal');
 const modalImg = document.getElementById('modal-image');
-const certs = document.querySelectorAll('.cert-zoom');
 
 function openModal(src) {
   modalImg.src = src;
@@ -118,10 +117,11 @@ function closeModal() {
   }, 300);
 }
 
-certs.forEach(cert => {
-  cert.addEventListener('click', () => {
+document.addEventListener('click', (e) => {
+  const cert = e.target.closest('.cert-zoom');
+  if (cert) {
     openModal(cert.src);
-  });
+  }
 });
 
 modal.addEventListener('click', (e) => {
@@ -189,7 +189,15 @@ async function loadSiteContent() {
       if (val) el.src = val;
     });
 
-    // 6. Динамічний список F.A.Q.
+    // 6. Динамічний список сертифікатів
+    const certsList = document.getElementById('certificates-list');
+    if (certsList && Array.isArray(data.about?.certificates)) {
+      certsList.innerHTML = data.about.certificates.map(cert => `
+        <img src="${escapeHtml(cert.image)}" alt="${escapeHtml(cert.alt || 'Сертифікат адвоката')}" class="cert-zoom w-full h-auto border border-gold/20 opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+      `).join('');
+    }
+
+    // 7. Динамічний список F.A.Q.
     const faqList = document.getElementById('faq-list');
     if (faqList && Array.isArray(data.faq) && data.faq.length > 0) {
       faqList.innerHTML = data.faq.map((item, idx) => `
