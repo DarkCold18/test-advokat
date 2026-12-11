@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: ваш-логин/ваш-репозиторий
+  repo: DarkCold18/test-advokat
   branch: main
 
 media_folder: "image"
