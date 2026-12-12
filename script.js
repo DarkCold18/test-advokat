@@ -145,9 +145,16 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function withCacheBuster(url, version) {
+  if (!url) return '';
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}v=${version}`;
+}
+
 async function loadSiteContent() {
   try {
-    const response = await fetch('data/content.json?v=' + Date.now());
+    const cacheBuster = Date.now();
+    const response = await fetch('data/content.json?v=' + cacheBuster);
     if (!response.ok) return;
     const data = await response.json();
 
@@ -183,17 +190,17 @@ async function loadSiteContent() {
       }
     });
 
-    // 5. Фотографії
+    // 5. Фотографії (зі скиданням кешу браузера)
     document.querySelectorAll('[data-cms-src]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsSrc);
-      if (val) el.src = val;
+      if (val) el.src = withCacheBuster(val, cacheBuster);
     });
 
     // 6. Динамічний список сертифікатів
     const certsList = document.getElementById('certificates-list');
     if (certsList && Array.isArray(data.about?.certificates)) {
       certsList.innerHTML = data.about.certificates.map(cert => `
-        <img src="${escapeHtml(cert.image)}" alt="${escapeHtml(cert.alt || 'Сертифікат адвоката')}" class="cert-zoom w-full h-auto border border-gold/20 opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+        <img src="${escapeHtml(withCacheBuster(cert.image, cacheBuster))}" alt="${escapeHtml(cert.alt || 'Сертифікат адвоката')}" class="cert-zoom w-full h-auto border border-gold/20 opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
       `).join('');
     }
 
