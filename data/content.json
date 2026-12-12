@@ -65,12 +65,16 @@
     "photo": "image/photo3.jpg",
     "certificates": [
       {
-        "image": "/image/og-image.jpg",
+        "image": "/image/cert1.png",
         "alt": "Сертифікат 1"
       },
       {
         "image": "image/cert2.png",
         "alt": "Сертифікат 2"
+      },
+      {
+        "image": "/image/og-image.jpg",
+        "alt": "Сертифікат адвоката"
       }
     ],
     "cert1": "/image/og-image.jpg",
