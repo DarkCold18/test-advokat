@@ -63,18 +63,18 @@
     "erauText": "Профіль в ЄРАУ",
     "erauUrl": "https://erau.unba.org.ua/profile/48486",
     "photo": "image/photo3.jpg",
-    "cert1": "/image/og-image.jpg",
-    "cert2": "/image/apple-touch-icon.png",
     "certificates": [
       {
-        "alt": "Сертифікат 1",
-        "image": "image/cert1.png"
+        "image": "/image/og-image.jpg",
+        "alt": "Сертифікат 1"
       },
       {
-        "alt": "Сертифікат 2",
-        "image": "image/cert2.png"
+        "image": "image/cert2.png",
+        "alt": "Сертифікат 2"
       }
-    ]
+    ],
+    "cert1": "/image/og-image.jpg",
+    "cert2": "/image/apple-touch-icon.png"
   },
   "faq": [
     {
