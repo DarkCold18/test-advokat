@@ -87,7 +87,7 @@ function initFaqAccordion() {
 
 initFaqAccordion();
 
-// Lightbox для сертифікатів (збільшення по кліку, працює і для нових фото з CMS)
+// Lightbox для сертифікатів
 const modal = document.getElementById('image-modal');
 const modalImg = document.getElementById('modal-image');
 
@@ -136,9 +136,9 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Завантаження контенту з адмін-панелі (data/content.json)
+// Утиліти рендерингу
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -151,6 +151,11 @@ function withCacheBuster(url, version) {
   return `${url}${separator}v=${version}`;
 }
 
+function isEmpty(val) {
+  return val === undefined || val === null || String(val).trim() === '';
+}
+
+// Завантаження контенту з адмін-панелі (data/content.json)
 async function loadSiteContent() {
   try {
     const cacheBuster = Date.now();
@@ -160,10 +165,13 @@ async function loadSiteContent() {
 
     const getByPath = (obj, path) => path.split('.').reduce((acc, key) => acc?.[key], obj);
 
-    // 1. Тексти
+    // 1. Тексти (якщо поле очищено в адмінці — приховуємо елемент)
     document.querySelectorAll('[data-cms]').forEach(el => {
       const val = getByPath(data, el.dataset.cms);
-      if (val !== undefined && val !== null) {
+      if (isEmpty(val)) {
+        el.classList.add('hidden');
+      } else {
+        el.classList.remove('hidden');
         el.textContent = val;
       }
     });
@@ -171,13 +179,21 @@ async function loadSiteContent() {
     // 2. Звичайні посилання
     document.querySelectorAll('[data-cms-href]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsHref);
-      if (val) el.href = val;
+      if (isEmpty(val)) {
+        el.classList.add('hidden');
+      } else {
+        el.classList.remove('hidden');
+        el.href = val;
+      }
     });
 
     // 3. Телефонні посилання (tel:)
     document.querySelectorAll('[data-cms-tel]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsTel);
-      if (val) {
+      if (isEmpty(val)) {
+        el.classList.add('hidden');
+      } else {
+        el.classList.remove('hidden');
         el.href = val.startsWith('tel:') ? val : `tel:${val.replace(/\s+/g, '')}`;
       }
     });
@@ -185,45 +201,151 @@ async function loadSiteContent() {
     // 4. Email посилання (mailto:)
     document.querySelectorAll('[data-cms-email]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsEmail);
-      if (val) {
+      if (isEmpty(val)) {
+        el.closest('.contact-row')?.classList.add('hidden');
+      } else {
+        el.closest('.contact-row')?.classList.remove('hidden');
         el.href = val.startsWith('mailto:') ? val : `mailto:${val.trim()}`;
       }
     });
 
-    // 5. Фотографії (зі скиданням кешу браузера)
+    // 5. Фотографії
     document.querySelectorAll('[data-cms-src]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsSrc);
-      if (val) el.src = withCacheBuster(val, cacheBuster);
+      if (isEmpty(val)) {
+        el.classList.add('hidden');
+      } else {
+        el.classList.remove('hidden');
+        el.src = withCacheBuster(val, cacheBuster);
+      }
     });
 
-    // 6. Динамічний список сертифікатів
+    // 6. Переваги (динамічний список + авто-центрування верстки)
+    const advSection = document.getElementById('services');
+    const advList = document.getElementById('advantages-list');
+    if (advList && Array.isArray(data.advantages)) {
+      const validAdv = data.advantages.filter(a => !isEmpty(a?.title) || !isEmpty(a?.text));
+      if (validAdv.length === 0) {
+        advSection?.classList.add('hidden');
+      } else {
+        advSection?.classList.remove('hidden');
+        if (validAdv.length === 1) {
+          advList.className = 'grid grid-cols-1 max-w-xl mx-auto gap-12 text-center';
+        } else if (validAdv.length === 2) {
+          advList.className = 'grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-16';
+        } else {
+          advList.className = 'grid grid-cols-1 md:grid-cols-3 gap-16';
+        }
+
+        advList.innerHTML = validAdv.map((adv, idx) => `
+          <div class="space-y-4 animate-on-scroll fade-up is-visible" style="transition-delay: ${idx * 0.1}s;">
+            ${!isEmpty(adv.badge) ? `<span class="text-[9px] uppercase tracking-widest text-gold font-bold block">${escapeHtml(adv.badge)}</span>` : ''}
+            ${!isEmpty(adv.title) ? `<h3 class="font-serif text-2xl italic text-white">${escapeHtml(adv.title)}</h3>` : ''}
+            ${!isEmpty(adv.text) ? `<p class="text-sm text-gray-400 leading-relaxed">${escapeHtml(adv.text)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    // 7. Юридичні послуги (динамічний список + розумна адаптивна сітка)
+    const practiceSection = document.getElementById('practice');
+    const servicesList = document.getElementById('services-list');
+    if (servicesList && Array.isArray(data.services)) {
+      const validServices = data.services.filter(s => {
+        const items = Array.isArray(s?.items) ? s.items.filter(i => !isEmpty(typeof i === 'string' ? i : i?.item)) : [];
+        return !isEmpty(s?.title) || !isEmpty(s?.desc) || items.length > 0;
+      });
+
+      if (validServices.length === 0) {
+        practiceSection?.classList.add('hidden');
+      } else {
+        practiceSection?.classList.remove('hidden');
+        const count = validServices.length;
+        let cardWidthClass = '';
+
+        if (count === 1) {
+          servicesList.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-y-16';
+        } else if (count === 3) {
+          servicesList.className = 'grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-16';
+        } else if (count % 2 === 0) {
+          servicesList.className = 'grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-20';
+        } else {
+          servicesList.className = 'flex flex-wrap justify-center gap-x-16 gap-y-20';
+          cardWidthClass = 'w-full lg:w-[calc(50%-2rem)]';
+        }
+
+        servicesList.innerHTML = validServices.map((srv, idx) => {
+          const rawItems = Array.isArray(srv.items) ? srv.items : [];
+          const validItems = rawItems
+            .map(i => (typeof i === 'string' ? i : i?.item))
+            .filter(text => !isEmpty(text));
+          const iconName = !isEmpty(srv.icon) ? srv.icon : 'scale';
+
+          return `
+            <div class="${cardWidthClass} space-y-6 animate-on-scroll fade-up is-visible group" style="transition-delay: ${idx * 0.1}s;">
+              <div class="flex items-center gap-6 mb-2">
+                <i data-lucide="${escapeHtml(iconName)}" class="h-10 w-10 text-gold shrink-0" stroke-width="1"></i>
+                ${!isEmpty(srv.title) ? `<h3 class="font-serif text-2xl text-white group-hover:text-gold transition-colors leading-tight">${escapeHtml(srv.title)}</h3>` : ''}
+              </div>
+              <div class="w-full h-px bg-gold/20"></div>
+              ${!isEmpty(srv.desc) ? `<p class="text-sm font-light text-gray-400 leading-relaxed">${escapeHtml(srv.desc)}</p>` : ''}
+              ${validItems.length > 0 ? `
+                <ul class="text-sm text-gray-400 space-y-2">
+                  ${validItems.map(itemText => `<li><span class="text-gold mr-2">✔</span> ${escapeHtml(itemText)}</li>`).join('')}
+                </ul>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 8. Сертифікати
     const certsList = document.getElementById('certificates-list');
     if (certsList && Array.isArray(data.about?.certificates)) {
-      certsList.innerHTML = data.about.certificates.map(cert => `
-        <img src="${escapeHtml(withCacheBuster(cert.image, cacheBuster))}" alt="${escapeHtml(cert.alt || 'Сертифікат адвоката')}" class="cert-zoom w-full h-auto border border-gold/20 opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
-      `).join('');
+      const validCerts = data.about.certificates.filter(c => !isEmpty(c?.image));
+      if (validCerts.length === 0) {
+        certsList.classList.add('hidden');
+      } else {
+        certsList.classList.remove('hidden');
+        certsList.className = validCerts.length === 1
+          ? 'mt-8 grid grid-cols-1 max-w-[240px] mx-auto'
+          : 'mt-8 grid grid-cols-2 gap-4 max-w-md mx-auto';
+
+        certsList.innerHTML = validCerts.map(cert => `
+          <img src="${escapeHtml(withCacheBuster(cert.image, cacheBuster))}" alt="${escapeHtml(cert.alt || 'Сертифікат адвоката')}" class="cert-zoom w-full h-auto border border-gold/20 opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+        `).join('');
+      }
     }
 
-    // 7. Динамічний список F.A.Q.
+    // 9. F.A.Q.
+    const faqSection = document.getElementById('faq');
     const faqList = document.getElementById('faq-list');
-    if (faqList && Array.isArray(data.faq) && data.faq.length > 0) {
-      faqList.innerHTML = data.faq.map((item, idx) => `
-        <div class="faq-item border border-gold/20 bg-dark hover:border-gold/40 transition-colors animate-on-scroll fade-up is-visible" style="transition-delay: ${idx * 0.05}s;">
-          <button class="faq-toggle w-full flex items-center justify-between gap-6 text-left px-6 md:px-8 py-6">
-            <span class="font-serif text-base md:text-lg text-white pr-4">${escapeHtml(item.question)}</span>
-            <i data-lucide="plus" class="faq-icon h-5 w-5 text-gold shrink-0 transition-transform duration-300"></i>
-          </button>
-          <div class="faq-content overflow-hidden max-h-0 transition-all duration-500 ease-in-out">
-            <div class="px-6 md:px-8 pb-6 text-gray-400 font-light leading-relaxed text-sm border-t border-gold/10 pt-5">
-              ${escapeHtml(item.answer)}
+    if (faqList && Array.isArray(data.faq)) {
+      const validFaq = data.faq.filter(item => !isEmpty(item?.question) && !isEmpty(item?.answer));
+      if (validFaq.length === 0) {
+        faqSection?.classList.add('hidden');
+      } else {
+        faqSection?.classList.remove('hidden');
+        faqList.innerHTML = validFaq.map((item, idx) => `
+          <div class="faq-item border border-gold/20 bg-dark hover:border-gold/40 transition-colors animate-on-scroll fade-up is-visible" style="transition-delay: ${idx * 0.05}s;">
+            <button class="faq-toggle w-full flex items-center justify-between gap-6 text-left px-6 md:px-8 py-6">
+              <span class="font-serif text-base md:text-lg text-white pr-4">${escapeHtml(item.question)}</span>
+              <i data-lucide="plus" class="faq-icon h-5 w-5 text-gold shrink-0 transition-transform duration-300"></i>
+            </button>
+            <div class="faq-content overflow-hidden max-h-0 transition-all duration-500 ease-in-out">
+              <div class="px-6 md:px-8 pb-6 text-gray-400 font-light leading-relaxed text-sm border-t border-gold/10 pt-5">
+                ${escapeHtml(item.answer)}
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
 
-      initFaqAccordion();
-      lucide.createIcons();
+        initFaqAccordion();
+      }
     }
+
+    lucide.createIcons();
   } catch (err) {
     console.warn('Завантажено стандартний контент з HTML:', err);
   }
