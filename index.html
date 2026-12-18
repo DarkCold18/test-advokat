@@ -201,8 +201,8 @@
           <a href="#practice" class="nav-link text-[10px] uppercase tracking-[0.25em] font-medium text-gray-400 hover:text-gold">ПОСЛУГИ</a>
           <a href="#about" class="nav-link text-[10px] uppercase tracking-[0.25em] font-medium text-gray-400 hover:text-gold">АДВОКАТ</a>
           <a href="#contact" class="nav-link text-[10px] uppercase tracking-[0.25em] font-medium text-gray-400 hover:text-gold">КОНТАКТИ</a>
-          <a data-cms-tel="contacts.phoneRaw" href="tel:+380977409510" class="bg-gold text-dark px-8 py-4 text-[9px] uppercase tracking-[0.3em] font-bold hover:bg-gold-light transition-all shadow-xl shadow-gold/10">
-            ЗАТЕЛЕФОНУВАТИ
+          <a href="#contact-form" class="bg-gold text-dark px-8 py-4 text-[9px] uppercase tracking-[0.3em] font-bold hover:bg-gold-light transition-all shadow-xl shadow-gold/10">
+            КОНСУЛЬТАЦІЯ
           </a>
         </div>
 
@@ -222,8 +222,8 @@
       <a href="#practice" class="mobile-link nav-link block px-3 py-3 text-[11px] uppercase tracking-[0.25em] font-medium text-gray-400 hover:text-gold">Послуги</a>
       <a href="#about" class="mobile-link nav-link block px-3 py-3 text-[11px] uppercase tracking-[0.25em] font-medium text-gray-400 hover:text-gold">Про адвоката</a>
       <a href="#contact" class="mobile-link nav-link block px-3 py-3 text-[11px] uppercase tracking-[0.25em] font-medium text-gray-400 hover:text-gold">Контакти</a>
-      <a data-cms="contacts.phoneDisplay" data-cms-tel="contacts.phoneRaw" href="tel:+380977409510" class="block text-center w-full mt-6 bg-gold text-dark px-6 py-4 text-[10px] uppercase tracking-[0.3em] font-bold hover:bg-gold-light transition-all">
-        +38 (097) 740-95-10
+      <a href="#contact-form" class="mobile-link block text-center w-full mt-6 bg-gold text-dark px-6 py-4 text-[10px] uppercase tracking-[0.3em] font-bold hover:bg-gold-light transition-all">
+        Записатися на консультацію
       </a>
     </div>
   </nav>
@@ -524,32 +524,76 @@
     </div>
   </section>
 
-  <!-- Запис на консультацію -->
+  <!-- Форма запису на консультацію -->
   <section id="contact-form" class="py-24 border-t border-gold/10 bg-dark-card relative overflow-hidden">
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-gold/5 blur-[100px] rounded-full pointer-events-none"></div>
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-      <div class="animate-on-scroll fade-up">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="text-center animate-on-scroll fade-up">
         <span data-cms="cta.badge" class="text-[11px] uppercase tracking-[0.4em] text-gold mb-6 font-semibold block">
           Завжди на зв'язку
         </span>
         <h2 data-cms="cta.title" class="font-serif text-4xl md:text-5xl italic text-white mb-6">
           Запис на консультацію
         </h2>
-        <p data-cms="cta.subtitle" class="text-gray-400 font-light mb-12 max-w-2xl mx-auto text-lg">
-          Для оперативного зв'язку, отримання первинної консультації та обговорення деталей вашої справи, будь ласка, напишіть мені в особисті повідомлення на Facebook або зателефонуйте.
+        <p data-cms="cta.subtitle" class="text-gray-400 font-light mb-12 text-lg">
+          Залиште ваші контактні дані та коротко опишіть суть питання — я зв'яжуся з вами найближчим часом.
         </p>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
-          <a data-cms-href="contacts.facebookUrl" href="https://www.facebook.com/lena.rekukha" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-4 bg-[#1877F2] text-white px-10 py-5 rounded-sm hover:bg-[#0c5bce] transition-all shadow-xl shadow-[#1877F2]/20 group">
-            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-            <span data-cms="cta.fbButtonText" class="text-[11px] uppercase tracking-[0.2em] font-bold">Написати у Facebook</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
-          </a>
-          <a data-cms-tel="contacts.phoneRaw" href="tel:+380977409510" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 border border-gold text-gold px-10 py-5 rounded-sm hover:bg-gold hover:text-dark transition-all shadow-xl">
-            <i data-lucide="phone" class="w-5 h-5"></i>
-            <span data-cms="cta.callButtonText" class="text-[11px] uppercase tracking-[0.2em] font-bold">Зателефонувати</span>
-          </a>
-        </div>
       </div>
+
+      <form id="consultation-form" class="space-y-6 bg-dark border border-gold/20 p-8 md:p-12 shadow-2xl animate-on-scroll fade-up" style="transition-delay: 0.1s;">
+        <!-- Приховане поле захисту від спам-ботів -->
+        <input type="text" name="honeypot" id="form-honeypot" class="hidden" tabindex="-1" autocomplete="off">
+
+        <div>
+          <label for="user_name" class="sr-only">Ваше ім'я</label>
+          <input
+            type="text"
+            id="user_name"
+            name="user_name"
+            required
+            data-cms-placeholder="cta.namePlaceholder"
+            placeholder="Ваше ім'я *"
+            class="w-full bg-dark-card border border-gold/30 px-5 py-4 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-gold transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="user_phone" class="sr-only">Ваш телефон або месенджер</label>
+          <input
+            type="text"
+            id="user_phone"
+            name="user_phone"
+            required
+            data-cms-placeholder="cta.phonePlaceholder"
+            placeholder="Ваш телефон або месенджер *"
+            class="w-full bg-dark-card border border-gold/30 px-5 py-4 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-gold transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="message" class="sr-only">Коротко опишіть ваше питання</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="4"
+            required
+            data-cms-placeholder="cta.messagePlaceholder"
+            placeholder="Коротко опишіть ваше питання *"
+            class="w-full bg-dark-card border border-gold/30 px-5 py-4 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-gold transition-colors resize-y"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          id="submit-btn"
+          class="w-full inline-flex items-center justify-center gap-3 bg-gold text-dark px-10 py-5 text-[11px] uppercase tracking-[0.25em] font-bold hover:bg-gold-light transition-all shadow-xl shadow-gold/10 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="submit-btn-text" data-cms="cta.submitButtonText">Надіслати повідомлення</span>
+        </button>
+
+        <div id="form-status" class="hidden p-4 text-sm text-center border"></div>
+      </form>
     </div>
   </section>
 

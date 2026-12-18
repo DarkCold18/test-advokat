@@ -102,7 +102,7 @@ collections:
               - { label: "Питання", name: "question", widget: "string", required: false }
               - { label: "Відповідь", name: "answer", widget: "text", required: false }
 
-          - label: "6. Блок запису на консультацію"
+          - label: "6. Форма запису на консультацію"
             name: "cta"
             widget: "object"
             required: false
@@ -110,8 +110,11 @@ collections:
               - { label: "Надзаголовок", name: "badge", widget: "string", required: false }
               - { label: "Заголовок", name: "title", widget: "string", required: false }
               - { label: "Текст опису", name: "subtitle", widget: "text", required: false }
-              - { label: "Текст кнопки Facebook", name: "fbButtonText", widget: "string", required: false }
-              - { label: "Текст кнопки дзвінка", name: "callButtonText", widget: "string", required: false }
+              - { label: "Підказка в полі імені", name: "namePlaceholder", widget: "string", required: false }
+              - { label: "Підказка в полі телефону", name: "phonePlaceholder", widget: "string", required: false }
+              - { label: "Підказка в полі повідомлення", name: "messagePlaceholder", widget: "string", required: false }
+              - { label: "Текст кнопки відправки", name: "submitButtonText", widget: "string", required: false }
+              - { label: "Повідомлення після успішної відправки", name: "successText", widget: "text", required: false }
 
           - label: "7. Контакти, посилання та адреса"
             name: "contacts"

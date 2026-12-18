@@ -155,6 +155,8 @@ function isEmpty(val) {
   return val === undefined || val === null || String(val).trim() === '';
 }
 
+let customSuccessMessage = "Дякую! Ваше повідомлення успішно надіслано. Я зв'яжуся з вами найближчим часом.";
+
 // Завантаження контенту з адмін-панелі (data/content.json)
 async function loadSiteContent() {
   try {
@@ -165,7 +167,11 @@ async function loadSiteContent() {
 
     const getByPath = (obj, path) => path.split('.').reduce((acc, key) => acc?.[key], obj);
 
-    // 1. Тексти (якщо поле очищено в адмінці — приховуємо елемент)
+    if (!isEmpty(data.cta?.successText)) {
+      customSuccessMessage = data.cta.successText;
+    }
+
+    // 1. Тексти
     document.querySelectorAll('[data-cms]').forEach(el => {
       const val = getByPath(data, el.dataset.cms);
       if (isEmpty(val)) {
@@ -176,7 +182,15 @@ async function loadSiteContent() {
       }
     });
 
-    // 2. Звичайні посилання
+    // 2. Підказки у полях форми (placeholders)
+    document.querySelectorAll('[data-cms-placeholder]').forEach(el => {
+      const val = getByPath(data, el.dataset.cmsPlaceholder);
+      if (!isEmpty(val)) {
+        el.placeholder = val;
+      }
+    });
+
+    // 3. Звичайні посилання
     document.querySelectorAll('[data-cms-href]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsHref);
       if (isEmpty(val)) {
@@ -187,7 +201,7 @@ async function loadSiteContent() {
       }
     });
 
-    // 3. Телефонні посилання (tel:)
+    // 4. Телефонні посилання (tel:)
     document.querySelectorAll('[data-cms-tel]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsTel);
       if (isEmpty(val)) {
@@ -198,7 +212,7 @@ async function loadSiteContent() {
       }
     });
 
-    // 4. Email посилання (mailto:)
+    // 5. Email посилання (mailto:)
     document.querySelectorAll('[data-cms-email]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsEmail);
       if (isEmpty(val)) {
@@ -209,7 +223,7 @@ async function loadSiteContent() {
       }
     });
 
-    // 5. Фотографії
+    // 6. Фотографії
     document.querySelectorAll('[data-cms-src]').forEach(el => {
       const val = getByPath(data, el.dataset.cmsSrc);
       if (isEmpty(val)) {
@@ -220,7 +234,7 @@ async function loadSiteContent() {
       }
     });
 
-    // 6. Переваги (динамічний список + авто-центрування верстки)
+    // 7. Переваги
     const advSection = document.getElementById('services');
     const advList = document.getElementById('advantages-list');
     if (advList && Array.isArray(data.advantages)) {
@@ -247,7 +261,7 @@ async function loadSiteContent() {
       }
     }
 
-    // 7. Юридичні послуги (динамічний список + розумна адаптивна сітка)
+    // 8. Юридичні послуги
     const practiceSection = document.getElementById('practice');
     const servicesList = document.getElementById('services-list');
     if (servicesList && Array.isArray(data.services)) {
@@ -300,7 +314,7 @@ async function loadSiteContent() {
       }
     }
 
-    // 8. Сертифікати
+    // 9. Сертифікати
     const certsList = document.getElementById('certificates-list');
     if (certsList && Array.isArray(data.about?.certificates)) {
       const validCerts = data.about.certificates.filter(c => !isEmpty(c?.image));
@@ -318,7 +332,7 @@ async function loadSiteContent() {
       }
     }
 
-    // 9. F.A.Q.
+    // 10. F.A.Q.
     const faqSection = document.getElementById('faq');
     const faqList = document.getElementById('faq-list');
     if (faqList && Array.isArray(data.faq)) {
@@ -352,3 +366,72 @@ async function loadSiteContent() {
 }
 
 document.addEventListener('DOMContentLoaded', loadSiteContent);
+
+// ============================================================
+// ВІДПРАВКА ФОРМИ ЧЕРЕЗ NETLIFY FUNCTION (NODEMAILER)
+// ============================================================
+const consultationForm = document.getElementById('consultation-form');
+const submitBtn = document.getElementById('submit-btn');
+const submitBtnText = document.getElementById('submit-btn-text');
+const formStatus = document.getElementById('form-status');
+
+function showFormStatus(message, isSuccess) {
+  formStatus.textContent = message;
+  formStatus.classList.remove(
+    'hidden',
+    'border-gold/50',
+    'text-gold',
+    'bg-gold/10',
+    'border-red-500/50',
+    'text-red-400',
+    'bg-red-500/10'
+  );
+
+  if (isSuccess) {
+    formStatus.classList.add('border-gold/50', 'text-gold', 'bg-gold/10');
+  } else {
+    formStatus.classList.add('border-red-500/50', 'text-red-400', 'bg-red-500/10');
+  }
+}
+
+if (consultationForm) {
+  consultationForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(consultationForm);
+    const payload = {
+      user_name: formData.get('user_name'),
+      user_phone: formData.get('user_phone'),
+      message: formData.get('message'),
+      honeypot: formData.get('honeypot')
+    };
+
+    const originalText = submitBtnText.textContent;
+    submitBtn.disabled = true;
+    submitBtnText.textContent = 'Відправка...';
+    formStatus.classList.add('hidden');
+
+    try {
+      const response = await fetch('/.netlify/functions/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Помилка відправки');
+      }
+
+      consultationForm.reset();
+      showFormStatus(customSuccessMessage, true);
+    } catch (error) {
+      console.error('Помилка форми:', error);
+      showFormStatus('Не вдалося надіслати повідомлення. Будь ласка, спробуйте ще раз або напишіть на пошту.', false);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtnText.textContent = originalText;
+    }
+  });
+}
