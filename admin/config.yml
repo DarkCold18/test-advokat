@@ -107,6 +107,7 @@ collections:
             widget: "object"
             required: false
             fields:
+              - { label: "Email для отримання заявок з форми", name: "recipientEmail", widget: "string", required: false }
               - { label: "Надзаголовок", name: "badge", widget: "string", required: false }
               - { label: "Заголовок", name: "title", widget: "string", required: false }
               - { label: "Текст опису", name: "subtitle", widget: "text", required: false }

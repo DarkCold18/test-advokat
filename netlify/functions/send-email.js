@@ -1,5 +1,12 @@
 const nodemailer = require('nodemailer');
 
+let siteContent = {};
+try {
+  siteContent = require('../../data/content.json');
+} catch (e) {
+  siteContent = {};
+}
+
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -8,17 +15,19 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function isValidEmail(email) {
+  return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
 function formatContactHtml(rawContact) {
   const escaped = escapeHtml(rawContact);
   const trimmed = rawContact.trim();
 
-  // Якщо вказано нік у Telegram (@username)
   if (/^@[a-zA-Z0-9_]{4,32}$/.test(trimmed)) {
     const username = trimmed.slice(1);
     return `<a href="https://t.me/${encodeURIComponent(username)}" style="color: #9a7840; text-decoration: none; font-weight: 600;">${escaped}</a>`;
   }
 
-  // Якщо вказано номер телефону
   const digitsOnly = trimmed.replace(/[^\d+]/g, '');
   if (digitsOnly.length >= 9) {
     return `<a href="tel:${escapeHtml(digitsOnly)}" style="color: #9a7840; text-decoration: none; font-weight: 600;">${escaped}</a>`;
@@ -53,7 +62,6 @@ exports.handler = async (event) => {
     const message = String(data.message || '').trim();
     const honeypot = String(data.honeypot || '').trim();
 
-    // Анти-спам: приховане поле для ботів
     if (honeypot !== '') {
       return {
         statusCode: 200,
@@ -85,7 +93,11 @@ exports.handler = async (event) => {
       }
     });
 
-    const mailTo = process.env.MAIL_TO || process.env.SMTP_USER;
+    const cmsEmail = String(siteContent?.cta?.recipientEmail || '').trim();
+    const mailTo = isValidEmail(cmsEmail)
+      ? cmsEmail
+      : (process.env.MAIL_TO || process.env.SMTP_USER);
+
     const submittedAt = getKyivTimestamp();
 
     await transporter.sendMail({
@@ -115,7 +127,6 @@ exports.handler = async (event) => {
         <body style="margin: 0; padding: 24px 12px; background-color: #f3f1ed; font-family: 'Segoe UI', Arial, sans-serif; color: #1f1f1f;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2d6c1; border-radius: 4px; overflow: hidden;">
             
-            <!-- Фірмова шапка в стилі сайту -->
             <tr>
               <td style="background-color: #111111; padding: 28px 32px; border-bottom: 3px solid #c5a065; text-align: left;">
                 <div style="font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #c5a065; font-weight: 700; margin-bottom: 6px;">
@@ -127,7 +138,6 @@ exports.handler = async (event) => {
               </td>
             </tr>
 
-            <!-- Заголовок повідомлення -->
             <tr>
               <td style="padding: 28px 32px 12px 32px;">
                 <div style="display: inline-block; background-color: #faf6ef; border: 1px solid #e5d5b5; color: #8c6d3b; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 10px; border-radius: 2px; margin-bottom: 14px;">
@@ -139,7 +149,6 @@ exports.handler = async (event) => {
               </td>
             </tr>
 
-            <!-- Таблиця з даними клієнта -->
             <tr>
               <td style="padding: 16px 32px;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; border-top: 1px solid #ece6db; border-bottom: 1px solid #ece6db;">
@@ -171,7 +180,6 @@ exports.handler = async (event) => {
               </td>
             </tr>
 
-            <!-- Текст звернення -->
             <tr>
               <td style="padding: 8px 32px 32px 32px;">
                 <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #6e6a63; font-weight: 600; margin-bottom: 10px;">
@@ -181,7 +189,6 @@ exports.handler = async (event) => {
               </td>
             </tr>
 
-            <!-- Підвал листа -->
             <tr>
               <td style="background-color: #f8f6f2; padding: 18px 32px; border-top: 1px solid #ece6db; font-size: 12px; color: #7a756c; line-height: 1.5;">
                 Повідомлення сформовано автоматично через форму зворотного зв’язку на сайті адвоката Рекухи Олени Володимирівни.
