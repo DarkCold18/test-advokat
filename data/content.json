@@ -123,10 +123,10 @@
     }
   ],
   "cta": {
+    "recipientEmail": "kovalenkoanton11@gmail.com",
     "badge": "Завжди на зв'язку",
     "title": "Запис на консультацію",
     "subtitle": "Залиште ваші контактні дані та коротко опишіть суть питання — я зв'яжуся з вами найближчим часом.",
-    "recipientEmail": "evgexa.cool111@gmail.com",
     "namePlaceholder": "Ваше ім'я *",
     "phonePlaceholder": "Ваш телефон або месенджер *",
     "messagePlaceholder": "Коротко опишіть ваше питання *",
